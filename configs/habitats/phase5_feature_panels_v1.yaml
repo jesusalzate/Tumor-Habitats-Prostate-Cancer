@@ -1,0 +1,127 @@
+protocol:
+  id: prostate_mri_habitats_phase5_feature_panels_v1
+  parent_protocol: prostate_mri_habitats_v1
+  required_phase4_protocol: prostate_mri_habitats_phase4_preprocessing_v1
+  outcomes_used: false
+  clinical_variables_used: false
+
+inputs:
+  phase4_container: artifacts/habitats/prostate_mri_habitats_v1/phase4_preprocessing/normalized_modalities.h5
+  phase4_summary: artifacts/habitats/prostate_mri_habitats_v1/phase4_preprocessing/validation_summary.json
+  phase3_registration_metrics: artifacts/habitats/prostate_mri_habitats_v1/phase3_registration/registration_metrics.csv
+  case_manifest: artifacts/habitats/prostate_mri_habitats_v1/case_manifest.csv
+  lesion_manifest: artifacts/habitats/prostate_mri_habitats_v1/lesion_manifest.csv
+  required_case_count: 440
+  required_split_counts:
+    development: 339
+    external_technical: 101
+  locked_test_policy: do_not_process
+
+lesion_reconstruction:
+  label_source: frozen_phase3_common_grid_lesion
+  connectivity_3d: 26
+  legacy_labels: [2, 3, 4, 5]
+  resample_transform: physical_identity
+  interpolator: nearest_neighbor
+  require_exact_union_match_with_phase4: true
+  require_native_lesion_id_preservation: true
+  merged_common_component_policy: partition_by_nearest_native_physical_centroid
+  lesion_id_matching: same_label_minimum_physical_centroid_distance
+
+eligibility:
+  panel_a:
+    minimum_common_grid_voxels: 20
+  panel_b:
+    minimum_common_grid_voxels: 64
+    minimum_interior_voxels_with_full_kernel: 16
+    full_kernel_shape_zyx: [1, 5, 5]
+  panel_b_ineligible_policy: retain_in_panel_a_only
+
+panels:
+  panel_a:
+    role: primary_intensity_baseline
+    feature_names:
+      - t2w_intensity
+      - adc_intensity
+      - hbv_intensity
+    dimensionality_reduction: none
+  panel_b:
+    role: local_radiomics_candidate
+    includes_panel_a: true
+    image_type: Original
+    normalize: false
+    resample: false
+    pre_crop: false
+    force_2d: true
+    force_2d_dimension: 0
+    kernel_radius_voxels: 2
+    masked_kernel: true
+    init_value: .nan
+    voxel_batch: 10000
+    bin_width: 0.25
+    distances: [1]
+    feature_classes:
+      firstorder:
+        - Mean
+        - Entropy
+      glcm:
+        - Contrast
+        - JointEntropy
+      glrlm:
+        - GrayLevelNonUniformityNormalized
+        - RunEntropy
+      ngtdm:
+        - Coarseness
+        - Complexity
+    prohibited_image_types:
+      - Wavelet
+      - LoG
+      - Square
+      - SquareRoot
+      - Logarithm
+      - Exponential
+    prohibited_feature_classes:
+      - shape
+      - shape2D
+    downstream_stability_filter:
+      metric: ICC
+      minimum: 0.75
+      apply_after_perturbation_analysis: true
+    downstream_redundancy_filter:
+      metric: spearman
+      maximum_absolute_correlation: 0.90
+      fit_scope: development_training_only
+    downstream_pca:
+      variance_retained: 0.90
+      maximum_components: 10
+      fit_scope: development_training_fold_only
+
+storage:
+  output_directory: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels
+  format: hdf5
+  compression: lzf
+  shuffle: true
+  container: feature_panels.h5
+  lesion_metrics: lesion_panel_metrics.csv
+  summary: validation_summary.json
+  qc_report: feature_panel_qc.pdf
+  overwrite_policy: explicit_overwrite_replaces_active_outputs
+
+quality_control:
+  require_panel_a_finite: true
+  require_panel_b_intensities_finite: true
+  require_panel_b_radiomics_finite_fraction_minimum: 0.99
+  require_coordinate_count_match: true
+  require_no_component_overlap: true
+  require_phase4_union_match: true
+  qc_sample_lesions: 12
+  always_include_cases:
+    - picai__10012__1000012
+    - prostate158__1__p158_1
+
+execution:
+  random_seed: 42
+  workers: 4
+  simpleitk_threads_per_worker: 1
+  fail_fast: true
+  temporary_files_directory: /tmp

@@ -1,0 +1,56 @@
+qc_protocol:
+  id: prostate_mri_habitats_phase2_qc_v1_1
+  version: 1.1.0
+  status: frozen
+  frozen_on: "2026-07-22"
+  parent_protocol: prostate_mri_habitats_v1
+  supersedes: prostate_mri_habitats_phase2_qc_v1
+  change_type: methodological_correction_before_outcome_evaluation
+  fit_scope:
+    cohort: picai
+    split_role: development
+    outcome_columns_allowed: false
+
+geometry:
+  native_header_equivalence_tolerance_mm: 0.0001
+  direction_orthonormal_max_error: 0.0001
+  allowed_orientation_codes: [LPS]
+  lesion_fov_minimum_fraction: 0.99
+  gland_fov_review_minimum_fraction: 0.99
+  lesion_gland_tolerance_mm: 3.0
+  lesion_inside_gland_with_tolerance_action: informational_only
+  lesion_inside_gland_with_tolerance_reporting_threshold: 0.75
+  rationale: >-
+    The analysis ROI is the lesion itself. Prostate-mask containment is not an
+    inclusion requirement and may reflect gland-segmentation error or true
+    capsular/extraprostatic extension. It is retained as a descriptive QC metric.
+  adc_hbv_mismatch_action: register_separately
+  zonal_t2w_mismatch_action: resample_zonal_mask_to_t2w
+
+intensity_integrity:
+  finite_fraction_required: 1.0
+  roi_finite_fraction_required: 1.0
+  roi_voxel_count_minimum: 1
+  roi_robust_range_minimum_exclusive: 0.0
+  roi_nonpositive_fraction_review_maximum: 0.25
+
+development_intensity_outliers:
+  action: manual_review_not_automatic_exclusion
+  transform: log1p_nonnegative
+  robust_scale: 1.4826_x_mad
+  robust_z_limit: 6.0
+  metrics:
+    - roi_p50
+    - roi_robust_range
+    - roi_voxel_count
+
+decisions:
+  hard_fail_action: exclude_from_multimodal_registration_until_resolved
+  review_action: retain_pending_blinded_visual_review
+  external_intensity_policy: report_without_applying_picai_intensity_fences
+  test_policy: apply_frozen_rules_without_refitting
+  mandatory_lesion_conditions:
+    - valid_lesion_mask
+    - lesion_coverage_in_t2w_adc_hbv
+    - sufficient_lesion_voxels
+    - acceptable_local_registration_qc

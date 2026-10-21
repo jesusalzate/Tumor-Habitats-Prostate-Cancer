@@ -1,0 +1,98 @@
+# Fase 8b, análisis de sensibilidad: casos con alta correspondencia máscara–DWI y lesión ≥64 vóxeles, ajustado por tipo de anotación.
+# Redactado el 2026-10-20 ANTES de ejecutar cualquier modelo de esta fase.
+# La elección de la composición de hábitats está informada por la exploración
+# de la fase 8 v1 (DEV-2026-10-20-06); por eso todo el análisis es exploratorio.
+protocol:
+  id: prostate_mri_habitats_phase8b_sensitivity_high_quality_v1
+  parent_protocol: prostate_mri_habitats_v1
+  required_phase7_protocol: prostate_mri_habitats_phase7_habitat_maps_v1_3
+  outcomes_used: true
+  locked_test_policy: do_not_process
+  status: exploratory
+
+inputs:
+  case_manifest: artifacts/habitats/prostate_mri_habitats_v1/case_manifest.csv
+  phase3_cases_directory: artifacts/habitats/prostate_mri_habitats_v1/phase3_registration/cases
+  phase5_container: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/feature_panels.h5
+  phase7_descriptors: artifacts/habitats/prostate_mri_habitats_v1_3/phase7_habitat_maps/lesion_habitat_descriptors.csv
+  registration_exclusions: artifacts/habitats/prostate_mri_habitats_v1/registration_review_exclusions.csv
+  picai_marksheet: /projects/ceib/data_picai/data/labels/clinical_information/marksheet.csv
+
+cohort:
+  split_role: development
+  exclude_registration_rejected: true
+  # Los 20 casos sin revisión visual se mantienen (decisión del investigador).
+  unreviewed_policy: keep
+  index_lesion_rule: largest_common_grid_volume
+  habitat_panel: panel_a
+  quality_filter:
+    correspondence_flags: artifacts/habitats/prostate_mri_habitats_v1/lesion_dwi_offset/lesion_dwi_correspondence_flags.csv
+    minimum_dwi_contrast: 1.5
+    exclude_consistent_shift: true
+    minimum_lesion_voxels: 64
+
+relative_adc:
+  # ADC sin normalizar de la fase 3 (rejilla común, sin z-score).
+  image: adc_common.nii.gz
+  reference_region: whole_gland_minus_lesion_within_multimodal_valid
+  features:
+    radc_median: lesion_median_over_reference_median
+    radc_p10: lesion_p10_over_reference_median
+
+predictors:
+  clinical: [patient_age, psa, psad, prostate_volume]
+  pirads: [pirads_max]
+  relative_adc: [radc_median, radc_p10]
+  habitat_composition: [ha_h1_fraction, ha_h3_fraction, ha_shannon_entropy]
+
+# Covariable incluida en todos los modelos (ajuste por tipo de anotación).
+adjustment_covariates: [annotation_pooch25]
+
+models:
+  M0_clinical: [clinical]
+  M1_clinical_pirads: [clinical, pirads]
+  M2_clinical_pirads_radc: [clinical, pirads, relative_adc]
+  M3_clinical_pirads_habitats: [clinical, pirads, habitat_composition]
+  M4_clinical_pirads_radc_habitats: [clinical, pirads, relative_adc, habitat_composition]
+  M5_habitats_only: [habitat_composition]
+  M6_radc_only: [relative_adc]
+
+primary_contrasts:
+  - [M3_clinical_pirads_habitats, M1_clinical_pirads]
+  - [M4_clinical_pirads_radc_habitats, M2_clinical_pirads_radc]
+secondary_contrasts:
+  - [M2_clinical_pirads_radc, M1_clinical_pirads]
+  - [M1_clinical_pirads, M0_clinical]
+
+estimator:
+  algorithm: logistic_regression_l2
+  C: 1.0
+  imputation: training_fold_median_with_missing_indicator
+  scaling: training_fold_standardization
+  hyperparameter_tuning: none
+
+endpoints:
+  aggressive_cspca: {threshold: 3, role: primary}
+  high_grade_cspca: {threshold: 4, role: secondary}
+
+evaluation:
+  primary_cv: protocol_cv_fold
+  repeated_cv:
+    method: stratified_group_k_fold
+    folds: 5
+    repeats: 20
+    seeds_start: 1000
+  bootstrap_repetitions: 2000
+  random_seed: 42
+  strata: [annotation_variant, center]
+
+decision_rules:
+  # Escritas antes de ver resultados.
+  habitats_add_value: >-
+    Media de ΔAUC (repeticiones) de M3−M1 o M4−M2 >= 0.03 y ΔAUC > 0 en
+    al menos el 80% de las repeticiones.
+  radc_only_value: M2−M1 cumple la regla anterior y M3−M1 y M4−M2 no.
+  no_incremental_value: ninguna de las anteriores.
+
+storage:
+  output_directory: artifacts/habitats/prostate_mri_habitats_v1_3/phase8b_sensitivity_high_quality

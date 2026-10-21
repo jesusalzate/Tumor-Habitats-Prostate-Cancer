@@ -1,0 +1,103 @@
+protocol:
+  id: prostate_mri_habitats_phase4_preprocessing_v1
+  parent_protocol: prostate_mri_habitats_v1
+  required_phase3_protocol: prostate_mri_habitats_phase3_registration_v1_2
+  required_phase3_strategy: physical_identity_resample_to_match
+  outcomes_used: false
+
+inputs:
+  phase3_directory: artifacts/habitats/prostate_mri_habitats_v1/phase3_registration
+  registration_metrics: artifacts/habitats/prostate_mri_habitats_v1/phase3_registration/registration_metrics.csv
+  case_manifest: artifacts/habitats/prostate_mri_habitats_v1/case_manifest.csv
+  required_case_count: 440
+  required_split_counts:
+    development: 339
+    external_technical: 101
+  locked_test_policy: do_not_process
+
+normalization_roi:
+  expression: whole_gland_mask AND multimodal_valid_mask
+  require_nonempty: true
+  require_complete_lesion_coverage: true
+
+modalities:
+  t2w:
+    n4_bias_correction: true
+    n4_mask: whole_gland_mask
+    n4_shrink_factor: 4
+    n4_maximum_iterations: [50, 50, 30, 20]
+    n4_convergence_threshold: 1.0e-7
+    clip_percentiles: [0.5, 99.5]
+    normalization: robust_zscore
+  adc:
+    n4_bias_correction: false
+    validate_units_and_range: true
+    unit_interpretation: scanner_scaled_adc_not_universal_absolute_units
+    numerical_plausibility:
+      roi_median_minimum: 100.0
+      roi_median_maximum: 5000.0
+      roi_p995_minimum: 200.0
+      roi_p995_maximum: 10000.0
+      action: flag_without_rescaling_or_exclusion
+    clip_percentiles: [0.5, 99.5]
+    normalization: robust_zscore
+  hbv:
+    n4_bias_correction: false
+    b_value_source: case_manifest
+    missing_b_value_policy: record_not_available_without_inference
+    clip_percentiles: [0.5, 99.5]
+    normalization: robust_zscore
+
+robust_zscore:
+  center: median_after_clipping
+  primary_scale: 1.4826_times_mad_after_clipping
+  fallback_scale: iqr_divided_by_1.349
+  zero_scale_policy: hard_fail
+  application_region: multimodal_valid_mask
+  outside_application_region_value: 0.0
+  validity_is_defined_by_mask_not_numeric_value: true
+
+primary_analysis:
+  denoising: none
+  harmonization: none
+  population_fitted_statistics: none
+  interpolation: none_after_phase3
+  preserve_geometry_exactly: true
+
+storage:
+  format: hdf5
+  one_container_for_all_cases: true
+  compression: lzf
+  shuffle: true
+  datasets_per_case:
+    - t2w
+    - adc
+    - hbv
+    - lesion_mask
+    - whole_gland_mask
+    - multimodal_valid_mask
+  output_directory: artifacts/habitats/prostate_mri_habitats_v1/phase4_preprocessing
+  container: normalized_modalities.h5
+  metrics: preprocessing_metrics.csv
+  summary: validation_summary.json
+  qc_report: preprocessing_qc.pdf
+  overwrite_policy: explicit_overwrite_replaces_active_outputs
+
+quality_control:
+  require_all_arrays_finite: true
+  require_exact_input_geometry: true
+  require_normalized_roi_median_absolute_maximum: 1.0e-5
+  require_normalized_roi_robust_scale_tolerance: 1.0e-4
+  require_lesion_valid_fraction: 1.0
+  adc_range_warning_is_not_exclusion: true
+  qc_sample:
+    development_per_annotation_variant: 3
+    external_technical: 3
+    always_include:
+      - picai__10012__1000012
+
+execution:
+  random_seed: 42
+  simpleitk_threads: 4
+  fail_fast: true
+  temporary_files_directory: /tmp

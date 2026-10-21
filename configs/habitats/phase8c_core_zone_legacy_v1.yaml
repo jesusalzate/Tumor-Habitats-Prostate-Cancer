@@ -1,0 +1,88 @@
+# Fase 8c: núcleo H1, zona e ISUP >=4. Redactado el 2026-10-21 ANTES de ejecutar
+# estos modelos. Exploratorio: motivado por la fase 8b, por la robustez del
+# volumen de H1 entre lectores (Prostate158) y por la literatura que asocia la
+# proporción del hábitat de alta celularidad con ISUP >=4 (Radiol Imaging Cancer 2025).
+protocol:
+  id: prostate_mri_habitats_phase8c_core_zone_legacy_v1
+  parent_protocol: prostate_mri_habitats_v1
+  required_phase7_protocol: prostate_mri_habitats_phase7_habitat_maps_v1_3
+  outcomes_used: true
+  locked_test_policy: do_not_process
+  status: exploratory
+
+inputs:
+  case_manifest: artifacts/habitats/prostate_mri_habitats_v1/case_manifest.csv
+  phase3_cases_directory: artifacts/habitats/prostate_mri_habitats_v1/phase3_registration/cases
+  phase5_container: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/feature_panels.h5
+  phase7_descriptors: artifacts/habitats/prostate_mri_habitats_v1_3/phase7_habitat_maps/lesion_habitat_descriptors.csv
+  registration_exclusions: artifacts/habitats/prostate_mri_habitats_v1/registration_review_exclusions.csv
+  picai_marksheet: /projects/ceib/data_picai/data/labels/clinical_information/marksheet.csv
+
+cohort:
+  split_role: development
+  exclude_registration_rejected: true
+  unreviewed_policy: keep
+  index_lesion_rule: largest_common_grid_volume
+  habitat_panel: panel_a
+  quality_filter:
+    correspondence_flags: artifacts/habitats/prostate_mri_habitats_v1/lesion_dwi_offset/lesion_dwi_correspondence_flags.csv
+    minimum_dwi_contrast: 1.5
+    exclude_consistent_shift: true
+    minimum_lesion_voxels: 64
+  annotation_variants: [legacy_resampled]
+
+relative_adc:
+  image: adc_common.nii.gz
+  reference_region: whole_gland_minus_lesion_within_multimodal_valid
+
+predictors:
+  clinical: [patient_age, psa, psad, prostate_volume]
+  pirads: [pirads_max]
+  zone: [zone_pz]
+  core_volume: [log_h1_volume_ml]
+  core_fraction: [ha_h1_fraction]
+  lesion_size: [log_lesion_volume_ml]
+  relative_adc: [radc_median, radc_p10]
+
+models:
+  A0_reference: [clinical, pirads]
+  A1_reference_zone: [clinical, pirads, zone]
+  A2_zone_core_volume: [clinical, pirads, zone, core_volume]
+  A3_zone_core_fraction: [clinical, pirads, zone, core_fraction]
+  A4_zone_radc: [clinical, pirads, zone, relative_adc]
+  A5_zone_lesion_size: [clinical, pirads, zone, lesion_size]
+  A6_zone_size_core_fraction: [clinical, pirads, zone, lesion_size, core_fraction]
+  A7_core_volume_only: [core_volume]
+
+primary_contrasts:
+  - [A2_zone_core_volume, A1_reference_zone]
+  - [A3_zone_core_fraction, A1_reference_zone]
+  - [A6_zone_size_core_fraction, A5_zone_lesion_size]
+secondary_contrasts:
+  - [A1_reference_zone, A0_reference]
+  - [A4_zone_radc, A1_reference_zone]
+  - [A5_zone_lesion_size, A1_reference_zone]
+radc_contrast: A4_zone_radc_vs_A1_reference_zone
+
+estimator:
+  algorithm: logistic_regression_l2
+  C: 1.0
+
+endpoints:
+  high_grade_cspca: {threshold: 4, role: primary}
+  aggressive_cspca: {threshold: 3, role: secondary}
+
+evaluation:
+  primary_cv: protocol_cv_fold
+  repeated_cv: {method: stratified_group_k_fold, folds: 5, repeats: 20, seeds_start: 1000}
+  bootstrap_repetitions: 2000
+  random_seed: 42
+  strata: [annotation_variant, center, zone_pz]
+
+decision_rules:
+  habitats_add_value: >-
+    Media de ΔAUC (repeticiones) >= 0.03 y ΔAUC > 0 en >= 80% de las
+    repeticiones para A2-A1, A3-A1 o A6-A5 (este último: núcleo más allá del tamaño).
+
+storage:
+  output_directory: artifacts/habitats/prostate_mri_habitats_v1_3/phase8c_core_zone_legacy

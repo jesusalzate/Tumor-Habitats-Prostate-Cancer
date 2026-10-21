@@ -1,0 +1,101 @@
+protocol:
+  id: prostate_mri_habitats_phase7_habitat_maps_v1
+  parent_protocol: prostate_mri_habitats_v1
+  required_phase5_protocol: prostate_mri_habitats_phase5_feature_panels_v1
+  required_phase6_protocol: prostate_mri_habitats_phase6_habitat_discovery_v1
+  outcomes_used: false
+  clinical_variables_used: false
+
+inputs:
+  phase5_container: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/feature_panels.h5
+  phase5_summary: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/validation_summary.json
+  phase6_models: artifacts/habitats/prostate_mri_habitats_v1/phase6_habitat_discovery/habitat_models.h5
+  phase6_summary: artifacts/habitats/prostate_mri_habitats_v1/phase6_habitat_discovery/validation_summary.json
+  phase4_container: artifacts/habitats/prostate_mri_habitats_v1/phase4_preprocessing/normalized_modalities.h5
+  required_case_count: 440
+  required_lesion_count: 491
+  required_panel_map_counts:
+    panel_a: 483
+    panel_b: 332
+  locked_test_policy: do_not_process
+
+mapping:
+  panels: [panel_a, panel_b]
+  primary_map: raw_nearest_frozen_centroid
+  label_base: 1
+  background_label: 0
+  external_refit: false
+  assignment_uncertainty:
+    definition: twice_nearest_distance_divided_by_sum_nearest_and_second_nearest
+    range: [0.0, 1.0]
+    interpretation:
+      zero: at_centroid
+      one: equal_distance_to_two_nearest_centroids
+  canonical_label_order:
+    - adc_intensity_ascending
+    - hbv_intensity_descending
+    - t2w_intensity_ascending
+
+spatial_postprocessing:
+  secondary_map: remove_small_connected_components
+  connectivity_3d: 26
+  minimum_component_volume_ml: 0.05
+  removed_component_label: 0
+  reassignment: none
+
+descriptors:
+  use_map: raw_primary
+  lesion_core:
+    definition: distance_to_outside_at_least_half_lesion_maximum
+    threshold_fraction_of_maximum_distance: 0.50
+  distance_to_border:
+    method: euclidean_distance_transform
+    units: mm
+    value_at_voxel_center: true
+  surface:
+    method: exposed_voxel_faces
+    units: mm2
+  adjacency:
+    neighborhood: shared_voxel_faces_6_connected
+    report:
+      - face_count
+      - physical_boundary_area_mm2
+  required:
+    - habitat_volume_ml
+    - habitat_fraction
+    - shannon_entropy
+    - connected_component_count
+    - largest_component_fraction
+    - surface_to_volume_ratio_per_mm
+    - median_distance_to_lesion_border_mm
+    - core_fraction
+    - pairwise_adjacency
+    - assignment_uncertainty
+    - selected_feature_median_by_habitat
+
+storage:
+  output_directory: artifacts/habitats/prostate_mri_habitats_v1/phase7_habitat_maps
+  map_container: habitat_maps.h5
+  lesion_descriptors: lesion_habitat_descriptors.csv
+  summary: validation_summary.json
+  qc_report: habitat_map_qc.pdf
+  compression: lzf
+  overwrite_policy: explicit_overwrite_replaces_active_outputs
+  dense_nifti_policy: export_on_demand_only
+
+quality_control:
+  require_coordinate_roundtrip: true
+  require_primary_label_for_every_eligible_voxel: true
+  require_habitat_fraction_sum: 1.0
+  fraction_tolerance: 1.0e-6
+  require_volume_conservation: true
+  require_no_outcomes_or_clinical_variables: true
+  qc_sample_lesions: 12
+  always_include_lesions:
+    - picai__10012__1000012__L001
+    - prostate158__1__p158_1__L001
+
+execution:
+  workers: 4
+  random_seed: 42
+  fail_fast: true

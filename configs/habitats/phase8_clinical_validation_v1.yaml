@@ -1,0 +1,156 @@
+protocol:
+  id: prostate_mri_habitats_phase8_clinical_validation_v1
+  parent_protocol: prostate_mri_habitats_v1
+  required_phase5_protocol: prostate_mri_habitats_phase5_feature_panels_v1
+  required_phase7_protocol: prostate_mri_habitats_phase7_habitat_maps_v1
+  outcomes_used: true
+  locked_test_policy: do_not_process
+  scope: development_cross_validation_only
+
+inputs:
+  case_manifest: artifacts/habitats/prostate_mri_habitats_v1/case_manifest.csv
+  splits: artifacts/habitats/prostate_mri_habitats_v1/splits.json
+  phase4_container: artifacts/habitats/prostate_mri_habitats_v1/phase4_preprocessing/normalized_modalities.h5
+  phase5_container: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/feature_panels.h5
+  phase7_descriptors: artifacts/habitats/prostate_mri_habitats_v1/phase7_habitat_maps/lesion_habitat_descriptors.csv
+  phase7_summary: artifacts/habitats/prostate_mri_habitats_v1/phase7_habitat_maps/validation_summary.json
+  # picai_labels oficial (DIAGNijmegen) a fecha 2026-07-13, commit ce4a472;
+  # contenido verificado idéntico a la copia local el 2026-10-19.
+  picai_marksheet: /projects/ceib/data_picai/data/labels/clinical_information/marksheet.csv
+  required_development_cases: 339
+
+analysis_unit:
+  level: case
+  statistical_group: patient_key
+  # Regla ciega al desenlace: con varias lesiones, el caso se describe por
+  # la lesión de mayor volumen en la rejilla común (lesión índice).
+  index_lesion_rule: largest_common_grid_volume
+  tie_breaker: lesion_id_ascending
+  analysis_sets:
+    panel_b_set:
+      role: primary
+      definition: development_cases_whose_index_lesion_is_panel_b_eligible
+    panel_a_set:
+      role: secondary
+      definition: all_development_cases_with_panel_a_index_lesion
+
+endpoints:
+  aggressive_cspca:
+    role: primary
+    positive: case_isup_greater_or_equal_3
+  high_grade_cspca:
+    role: secondary
+    positive: case_isup_greater_or_equal_4
+
+whole_lesion_radiomics:
+  source_images: phase4_normalized
+  modalities: [t2w, adc, hbv]
+  image_types: [original]
+  feature_classes: [firstorder, glcm, glrlm, glszm, gldm, ngtdm]
+  shape_from_modality: t2w
+  bin_width: 0.25
+  force_2d: true
+  force_2d_dimension: 0
+  normalize: false
+  resampling: none
+  crop_padding_voxels: 4
+  output: whole_lesion_radiomics.csv
+
+feature_sets:
+  clinical_only:
+    role: comparator
+    columns: [patient_age, psa, psad, prostate_volume]
+  whole_lesion_radiomics:
+    role: primary_reference
+    source: whole_lesion_radiomics
+  lesion_intensity_median:
+    role: exploratory_comparator
+    source: index_lesion_panel_a_median
+  panel_a_habitats:
+    role: comparator
+    source: phase7_descriptors_panel_a
+  panel_b_habitats:
+    role: primary_candidate
+    source: phase7_descriptors_panel_b
+  clinical_plus_panel_b_habitats:
+    role: combined
+    combine: [clinical_only, panel_b_habitats]
+  clinical_plus_panel_a_habitats:
+    role: combined
+    combine: [clinical_only, panel_a_habitats]
+  clinical_plus_whole_lesion_radiomics:
+    role: combined_reference
+    combine: [clinical_only, whole_lesion_radiomics]
+  # Añadido tras congelar el protocolo v1: PI-RADS se publicó en picai_labels
+  # el 2026-07-13. Exploratorio, documentado en DEV-2026-10-19-05.
+  clinical_plus_pirads:
+    role: exploratory_post_protocol
+    combine: [clinical_only, pirads]
+  pirads_plus_panel_b_habitats:
+    role: exploratory_post_protocol
+    combine: [pirads, panel_b_habitats]
+
+habitat_descriptor_exclusions:
+  # Columnas del mapa secundario y metadatos sin contenido de imagen.
+  prefixes: [regularized_]
+  columns: [lesion_core_threshold_mm]
+
+models:
+  primary:
+    name: elastic_net_logistic_regression
+    solver: saga
+    max_iter: 20000
+    grid:
+      C: [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0]
+      l1_ratio: [0.1, 0.5, 0.9]
+  secondary:
+    name: random_forest
+    n_estimators: 500
+    grid:
+      min_samples_leaf: [1, 5, 10]
+      max_features: [sqrt, 0.3]
+  preprocessing_fit_scope: training_fold_only
+  imputation: median_with_missing_indicator
+  scaling: quantile_normal_then_standard
+  outer_cv: protocol_cv_fold
+  inner_cv:
+    method: stratified_group_k_fold
+    folds: 5
+    scoring: roc_auc
+  random_seed: 42
+
+evaluation:
+  pooled_out_of_fold: true
+  confidence_intervals:
+    method: patient_level_bootstrap
+    repetitions: 2000
+    confidence_level: 0.95
+  threshold_selection: youden_on_pooled_out_of_fold
+  primary_comparison:
+    candidate: panel_b_habitats
+    reference: whole_lesion_radiomics
+  development_gate_mean_fold_auc_improvement: 0.03
+  paired_references: [whole_lesion_radiomics, clinical_only]
+  strata: [annotation_variant, center]
+  univariate_associations:
+    panels: [panel_a, panel_b]
+    descriptors: [h1_fraction, h2_fraction, h3_fraction, shannon_entropy, habitat_count, mean_assignment_uncertainty]
+    test: mann_whitney_u
+    multiple_testing: benjamini_hochberg_fdr_0_05
+
+storage:
+  output_directory: artifacts/habitats/prostate_mri_habitats_v1/phase8_clinical_validation
+  case_table: case_feature_table.csv
+  predictions: out_of_fold_predictions.csv
+  metrics: model_metrics.csv
+  fold_metrics: fold_metrics.csv
+  paired_comparisons: paired_comparisons.csv
+  strata_metrics: strata_metrics.csv
+  associations: univariate_associations.csv
+  summary: validation_summary.json
+  report: clinical_validation_report.pdf
+  figure_png: roc_primary.png
+  overwrite_policy: explicit_overwrite_replaces_active_outputs
+
+execution:
+  workers: 8

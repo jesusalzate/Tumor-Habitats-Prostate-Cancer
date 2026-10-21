@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1720" height="900" viewBox="0 0 1720 900">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="1720" height="900" fill="white"/>
+<text x="20" y="34.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#2C2C2A" text-anchor="start">a   Study cohort</text>
+<text x="640" y="34.0" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#2C2C2A" text-anchor="start">b   From bpMRI to a habitat phenotype</text>
+<rect x="30" y="56" width="340" height="62" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+<text x="200.0" y="83.9" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#26215C" text-anchor="middle">PI-CAI public dataset</text>
+<text x="200.0" y="100.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#26215C" text-anchor="middle">1,500 bpMRI examinations · 3 centres</text>
+<rect x="30" y="166" width="340" height="62" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+<text x="200.0" y="193.9" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#26215C" text-anchor="middle">csPCa with expert lesion contour</text>
+<text x="200.0" y="210.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#26215C" text-anchor="middle">425 patients</text>
+<rect x="30" y="276" width="340" height="62" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+<text x="200.0" y="303.9" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#26215C" text-anchor="middle">Development cohort</text>
+<text x="200.0" y="320.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#26215C" text-anchor="middle">340 patients</text>
+<rect x="30" y="386" width="340" height="62" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+<text x="200.0" y="413.9" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#26215C" text-anchor="middle">Lesion covered by all sequences</text>
+<text x="200.0" y="430.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#26215C" text-anchor="middle">339 patients</text>
+<rect x="30" y="496" width="340" height="62" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.2"/>
+<text x="200.0" y="523.9" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#26215C" text-anchor="middle">Main analysis</text>
+<text x="200.0" y="540.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#26215C" text-anchor="middle">287 patients · 131 ISUP ≥3 · 156 ISUP 2</text>
+<rect x="30" y="606" width="340" height="62" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="200.0" y="633.9" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#04342C" text-anchor="middle">High-quality contours</text>
+<text x="200.0" y="650.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#04342C" text-anchor="middle">226 patients · sensitivity analysis</text>
+<rect x="30" y="716" width="340" height="62" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="200.0" y="743.9" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#04342C" text-anchor="middle">Lesion-level grade available</text>
+<text x="200.0" y="760.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#04342C" text-anchor="middle">134 patients · sensitivity analysis</text>
+<polyline points="200.0,118 200.0,166" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="200.0,228 200.0,276" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="200.0,338 200.0,386" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="200.0,448 200.0,496" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="200.0,558 200.0,606" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="200.0,668 200.0,716" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="400" y="117.0" width="200" height="50" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="1.0"/>
+<text x="500.0" y="138.8" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2C2C2A" text-anchor="middle">Excluded</text>
+<text x="500.0" y="154.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">1,075 without csPCa</text>
+<polyline points="200.0,142.0 400,142.0" fill="none" stroke="#888780" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="400" y="227.0" width="200" height="50" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.0"/>
+<text x="500.0" y="248.8" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#412402" text-anchor="middle">Held-out test cohort</text>
+<text x="500.0" y="264.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#412402" text-anchor="middle">85 patients · kept untouched</text>
+<polyline points="200.0,252.0 400,252.0" fill="none" stroke="#888780" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="400" y="337.0" width="200" height="50" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="1.0"/>
+<text x="500.0" y="358.8" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2C2C2A" text-anchor="middle">Excluded</text>
+<text x="500.0" y="374.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">1: lesion outside DWI field</text>
+<polyline points="200.0,362.0 400,362.0" fill="none" stroke="#888780" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="400" y="441.0" width="200" height="62" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="1.0"/>
+<text x="500.0" y="461.4" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2C2C2A" text-anchor="middle">Excluded</text>
+<text x="500.0" y="476.6" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">52: sequences misaligned</text>
+<text x="500.0" y="491.4" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">on visual review</text>
+<polyline points="200.0,472.0 400,472.0" fill="none" stroke="#888780" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="400" y="551.0" width="200" height="62" rx="8" fill="#F1EFE8" stroke="#888780" stroke-width="1.0"/>
+<text x="500.0" y="571.4" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#2C2C2A" text-anchor="middle">Excluded</text>
+<text x="500.0" y="586.6" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">61: contour poorly matched to</text>
+<text x="500.0" y="601.4" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">diffusion lesion, or &lt; 0.2 mL</text>
+<polyline points="200.0,582.0 400,582.0" fill="none" stroke="#888780" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="30" y="826" width="570" height="58" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="315.0" y="851.9" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#04342C" text-anchor="middle">External cohort: Prostate158</text>
+<text x="315.0" y="868.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#04342C" text-anchor="middle">101 patients · habitat model applied unchanged to test transferability</text>
+<rect x="640" y="56" width="240" height="330" rx="10" fill="#FFFFFF" stroke="#B4B2A9" stroke-width="1.2"/>
+<text x="760.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2C2C2A" text-anchor="middle">1   Biparametric MRI</text>
+<text x="760.0" y="103.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Expert contour of the index lesion</text>
+<text x="686.0" y="209.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">T2W</text>
+<text x="760.0" y="209.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">ADC</text>
+<text x="834.0" y="209.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">HBV</text>
+<text x="760.0" y="289.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">T2-weighted, ADC and</text>
+<text x="760.0" y="305.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">high-b-value images</text>
+<text x="760.0" y="320.6" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">aligned voxel by voxel</text>
+<rect x="910" y="56" width="240" height="330" rx="10" fill="#FFFFFF" stroke="#B4B2A9" stroke-width="1.2"/>
+<text x="1030.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2C2C2A" text-anchor="middle">2   Shared habitat model</text>
+<text x="1030.0" y="281.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Three habitats learnt once</text>
+<text x="1030.0" y="297.3" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">from all development lesions,</text>
+<text x="1030.0" y="312.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">identical for every patient</text>
+<text x="1030.0" y="328.4" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">(no outcome data used)</text>
+<rect x="1180" y="56" width="240" height="330" rx="10" fill="#FFFFFF" stroke="#B4B2A9" stroke-width="1.2"/>
+<text x="1300.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2C2C2A" text-anchor="middle">3   Habitat map</text>
+<text x="1245.0" y="225.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Habitats</text>
+<text x="1355.0" y="225.9" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Uncertainty</text>
+<text x="1300.0" y="303.3" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Each voxel assigned to</text>
+<text x="1300.0" y="318.8" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="middle">its closest habitat</text>
+<rect x="1450" y="56" width="240" height="330" rx="10" fill="#FFFFFF" stroke="#B4B2A9" stroke-width="1.2"/>
+<text x="1570.0" y="82.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#2C2C2A" text-anchor="middle">4   Habitat phenotype</text>
+<text x="1570.0" y="199.8" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Size of the H1 core</text>
+<text x="1570.0" y="216.0" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Share of each habitat</text>
+<text x="1570.0" y="232.2" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Habitat mixture (entropy)</text>
+<text x="1570.0" y="248.4" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Boundary sharpness</text>
+<text x="1570.0" y="264.6" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#2C2C2A" text-anchor="middle">(assignment uncertainty)</text>
+<text x="1570.0" y="280.8" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#2C2C2A" text-anchor="middle">Spatial arrangement</text>
+<polyline points="880,221.0 910,221.0" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="1150,221.0 1180,221.0" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="1420,221.0 1450,221.0" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="640" y="430" width="790" height="150" rx="10" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.2"/>
+<text x="1035.0" y="484.7" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#412402" text-anchor="middle">Clinical question</text>
+<text x="1035.0" y="502.0" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#412402" text-anchor="middle">Does the habitat phenotype separate ISUP ≥3 from ISUP 2 lesions,</text>
+<text x="1035.0" y="518.9" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#412402" text-anchor="middle">and does it add to age, PSA, PSA density, prostate volume and PI-RADS?</text>
+<text x="1035.0" y="535.8" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#412402" text-anchor="middle">Comparator: relative ADC of the lesion · patient-grouped cross-validation</text>
+<rect x="1450" y="430" width="240" height="150" rx="10" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+<text x="1570.0" y="485.7" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#04342C" text-anchor="middle">Robustness</text>
+<text x="1570.0" y="502.5" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#04342C" text-anchor="middle">Bootstrap stability</text>
+<text x="1570.0" y="518.7" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#04342C" text-anchor="middle">External transfer</text>
+<text x="1570.0" y="534.9" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#04342C" text-anchor="middle">Contour–diffusion match</text>
+<polyline points="1570.0,386 1570.0,430" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="1450,408 1035,408 1035,430" fill="none" stroke="#5F5E5A" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="640" y="635.6" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#2C2C2A" text-anchor="start">Habitats</text>
+<rect x="640" y="652" width="22" height="22" rx="4" fill="#D55E00" stroke="#D55E00" stroke-width="1"/>
+<text x="670" y="667.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#2C2C2A" text-anchor="start">H1  restricted-diffusion core</text>
+<rect x="990" y="652" width="22" height="22" rx="4" fill="#0072B2" stroke="#0072B2" stroke-width="1"/>
+<text x="1020" y="667.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#2C2C2A" text-anchor="start">H2  intermediate</text>
+<rect x="1340" y="652" width="22" height="22" rx="4" fill="#009E73" stroke="#009E73" stroke-width="1"/>
+<text x="1370" y="667.4" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="normal" fill="#2C2C2A" text-anchor="start">H3  least restricted</text>
+<text x="640" y="724.1" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#2C2C2A" text-anchor="start">H1: lowest ADC and highest high-b-value signal. H2: intermediate ADC, lowest high-b-value signal. H3: highest ADC and T2 signal within the lesion.</text>
+</svg>

@@ -1,0 +1,25 @@
+comparison,descriptor,icc,n,cohort,zone,variable,rho,ci_low,ci_high
+"Reader 1 vs reader 2 (ADC), n=86",Lesion volume,0.8902977108385504,86,,,,,,
+"Reader 1 vs reader 2 (ADC), n=86",H1 core volume,0.9771476303022397,86,,,,,,
+"Reader 1 vs reader 2 (ADC), n=86",H1 share,0.91073984796782,86,,,,,,
+"Reader 1 vs reader 2 (ADC), n=86",H2 share,0.7140243296010835,86,,,,,,
+"Reader 1 vs reader 2 (ADC), n=86",H3 share,0.6077148385264793,86,,,,,,
+"Reader 1 vs reader 2 (ADC), n=86",Habitat entropy,0.8082004230453521,86,,,,,,
+"Reader 1 vs reader 2 (ADC), n=86",Assignment uncertainty,0.8338950602363626,86,,,,,,
+"Reader 1 vs reader 2 (ADC), n=86",Diffusion contrast in contour,0.8414215345303604,86,,,,,,
+"ADC vs T2W contour (reader 1), n=101",Lesion volume,0.9203398316326249,101,,,,,,
+"ADC vs T2W contour (reader 1), n=101",H1 core volume,0.9204285138011385,101,,,,,,
+"ADC vs T2W contour (reader 1), n=101",H1 share,0.7933716886701385,101,,,,,,
+"ADC vs T2W contour (reader 1), n=101",H2 share,0.5338392550986581,101,,,,,,
+"ADC vs T2W contour (reader 1), n=101",H3 share,0.4848175224421479,101,,,,,,
+"ADC vs T2W contour (reader 1), n=101",Habitat entropy,0.6393034846966915,101,,,,,,
+"ADC vs T2W contour (reader 1), n=101",Assignment uncertainty,0.5565587643364737,101,,,,,,
+"ADC vs T2W contour (reader 1), n=101",Diffusion contrast in contour,0.46667867382587314,101,,,,,,
+,,,154,All,Peripheral,H1 share,0.14179338216205312,-0.027229201014515255,0.3053106756069429
+,,,154,All,Peripheral,Relative ADC (−),0.2186805159570837,0.06086901076032001,0.37136833041139977
+,,,133,All,Transition,H1 share,-0.08916266395630552,-0.2673934508379152,0.09327789286854005
+,,,133,All,Transition,Relative ADC (−),-0.0166340933888309,-0.19350739349789736,0.16646401025708893
+,,,57,Lesion-level grade,Peripheral,H1 share,0.27581167948340995,-0.003627327969705206,0.5235168706509338
+,,,57,Lesion-level grade,Peripheral,Relative ADC (−),0.28723973313531226,0.019163307702894417,0.5268089710566477
+,,,77,Lesion-level grade,Transition,H1 share,0.15331590528910635,-0.08226563377651966,0.34998785930316034
+,,,77,Lesion-level grade,Transition,Relative ADC (−),0.12953408099477726,-0.08556267437255845,0.3422780198453251

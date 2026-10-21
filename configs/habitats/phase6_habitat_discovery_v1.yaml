@@ -1,0 +1,131 @@
+protocol:
+  id: prostate_mri_habitats_phase6_habitat_discovery_v1
+  parent_protocol: prostate_mri_habitats_v1
+  required_phase5_protocol: prostate_mri_habitats_phase5_feature_panels_v1
+  outcomes_used: false
+  clinical_variables_used: false
+
+inputs:
+  phase5_container: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/feature_panels.h5
+  phase5_metrics: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/lesion_panel_metrics.csv
+  phase5_summary: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/validation_summary.json
+  phase5_config: configs/habitats/phase5_feature_panels_v1.yaml
+  phase4_container: artifacts/habitats/prostate_mri_habitats_v1/phase4_preprocessing/normalized_modalities.h5
+  required_case_count: 440
+  required_lesion_count: 491
+  fit_split_role: development
+  transfer_split_role: external_technical
+  locked_test_policy: do_not_process
+
+stability:
+  applies_to: panel_b_radiomics_only
+  fit_scope: development_only
+  perturbations:
+    - baseline
+    - erosion_1_voxel_axial
+    - dilation_1_voxel_axial
+  morphology_structure_zyx: [1, 3, 3]
+  dilation_constraint: multimodal_valid_mask
+  comparison_voxels: eroded_core_common_to_all_perturbations
+  lesion_summary: nanmedian
+  metric: icc_absolute_agreement_single_measure
+  minimum_icc: 0.75
+  minimum_complete_lesions_per_feature: 30
+  retain_panel_a_intensities_without_icc_filter: true
+
+feature_preprocessing:
+  fit_scope: development_only
+  maximum_invalid_fraction: 0.01
+  constant_weighted_iqr_tolerance: 1.0e-8
+  imputation: weighted_training_median
+  scaler: weighted_robust_median_iqr
+  redundancy:
+    metric: weighted_spearman
+    maximum_absolute_correlation: 0.90
+    preserve_panel_a_intensities: true
+    radiomics_priority: higher_icc_then_frozen_feature_order
+  panel_a:
+    pca: false
+  panel_b:
+    pca: true
+    variance_retained: 0.90
+    maximum_components: 10
+    implementation: weighted_covariance_eigendecomposition
+
+voxel_sampling:
+  strategy: equal_cap_per_lesion_with_patient_lesion_weights
+  maximum_voxels_per_lesion: 2000
+  random_seed: 42
+  patient_weighting: equal
+  lesion_weighting_within_patient: equal
+  sampling_without_replacement: true
+  metric_evaluation_maximum_voxels: 20000
+
+clustering:
+  algorithm: MiniBatchKMeans
+  distance: euclidean
+  candidate_k: [2, 3, 4, 5, 6]
+  random_seeds: [11, 23, 42, 71, 101]
+  n_init: 50
+  batch_size: 4096
+  max_iter: 300
+  reassignment_ratio: 0.01
+  fit_scope: development_only
+  model_scope: global_population_model
+  canonical_label_order:
+    - adc_intensity_ascending
+    - hbv_intensity_descending
+    - t2w_intensity_ascending
+  k_selection:
+    outcome_blind: true
+    metric_weights:
+      silhouette: 0.25
+      calinski_harabasz: 0.25
+      davies_bouldin: 0.25
+      bootstrap_adjusted_rand_index: 0.25
+    ranking: mean_rank_after_direction_alignment
+    tie_breaker: smallest_k
+    gates:
+      median_bootstrap_adjusted_rand_index_minimum: 0.80
+      global_cluster_prevalence_minimum: 0.02
+      lesions_containing_cluster_fraction_minimum: 0.20
+  bootstrap:
+    resampling_unit: patient
+    repetitions: 200
+    random_seed: 4242
+    refit_initialization: reference_centroids
+    refit_n_init: 1
+    refit_max_iter: 100
+
+transfer:
+  apply_frozen_model_to_external_technical: true
+  refit_external: false
+  report:
+    - cluster_prevalence
+    - minimum_centroid_distance_mean
+    - minimum_centroid_distance_p95
+
+storage:
+  output_directory: artifacts/habitats/prostate_mri_habitats_v1/phase6_habitat_discovery
+  model_container: habitat_models.h5
+  feature_selection: feature_selection.csv
+  k_selection_metrics: k_selection_metrics.csv
+  summary: validation_summary.json
+  qc_report: habitat_discovery_qc.pdf
+  compression: lzf
+  overwrite_policy: explicit_overwrite_replaces_active_outputs
+
+quality_control:
+  require_phase5_authoritative_pass: true
+  require_no_outcomes_or_clinical_variables: true
+  require_development_only_fit: true
+  require_external_only_transform: true
+  require_finite_transformed_training_matrix: true
+  require_canonical_cluster_labels: true
+  qc_pdf_pages: 5
+
+execution:
+  random_seed: 42
+  workers: 4
+  simpleitk_threads_per_worker: 1
+  fail_fast: true

@@ -1,19 +1,18 @@
+# Core analysis environment (versions of the project radiomics environment, Python 3.11)
 numpy==1.26.4
 pandas==2.2.3
 scipy==1.11.4
 scikit-learn==1.5.2
-scikit-optimize==0.10.2
-lightgbm==4.5.0
 statsmodels==0.14.4
 matplotlib==3.9.2
 seaborn==0.13.2
+pillow==12.2.0
 SimpleITK==2.4.0
-pyradiomics==3.1.0
-PyWavelets==1.8.0
+pyradiomics==3.0.1
+h5py==3.11.0
 PyYAML==6.0.2
-pykwalify==1.8.0
-tqdm==4.67.1
 joblib==1.4.2
-shap==0.46.0
-lime==0.2.0.1
-SciencePlots==2.1.1
+tqdm==4.67.1
+
+# Optional
+streamlit

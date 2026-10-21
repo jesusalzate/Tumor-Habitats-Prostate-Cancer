@@ -1,0 +1,131 @@
+registration_protocol:
+  id: prostate_mri_habitats_phase3_registration_v1_2
+  version: 1.2.0
+  status: frozen
+  frozen_on: "2026-07-22"
+  parent_protocol: prostate_mri_habitats_v1
+  supersedes: prostate_mri_habitats_phase3_registration_v1_1
+  change_type: technical_correction_before_outcome_evaluation
+  outcomes_allowed: false
+  execution_scope:
+    primary_split_roles: [development]
+    include_external_technical: true
+    locked_test_allowed: false
+
+selection:
+  required_phase2_protocol: prostate_mri_habitats_phase2_qc_v1_1
+  accepted_visual_decisions:
+    - accept
+    - accept_with_resampling
+    - accept_with_registration_qc
+    - accept_with_normalization
+  expected_development_cases: 339
+  expected_external_cases: 101
+
+common_grid:
+  fixed_image: t2w
+  spacing_mm: [1.0, 1.0, 3.0]
+  preserve_t2w_origin_and_direction: true
+  extent_definition: voxel_center_extent
+  image_pixel_type: float32
+  image_interpolator: linear
+  label_interpolator: nearest_neighbor
+  image_default_value: 0.0
+  compression: true
+
+rigid_registration:
+  execution_mode: identity_resample_to_match
+  transform: euler3d_rigid_6dof
+  baseline_transform: physical_identity
+  initializer: physical_identity_centered_at_fixed_prostate_centroid
+  metric: mattes_mutual_information
+  histogram_bins: 50
+  sampling_strategy: random
+  sampling_fraction: 0.20
+  random_seed: 42
+  fixed_metric_mask: prostate_gland
+  interpolator: linear
+  optimizer: regular_step_gradient_descent
+  learning_rate: 2.0
+  minimum_step: 0.001
+  iterations: 250
+  relaxation_factor: 0.5
+  gradient_tolerance: 1.0e-8
+  optimizer_scales: physical_shift
+  shrink_factors: [4, 2, 1]
+  smoothing_sigmas_mm: [2.0, 1.0, 0.0]
+  threads_per_registration: 1
+  transform_acceptance:
+    minimum_full_resolution_metric_improvement: 0.0
+    minimum_lesion_fov_fraction: 0.99
+    fallback: physical_identity_resample_to_match
+    require_finite_parameters: true
+    shared_adc_hbv_transform_requires_coverage_in_both: true
+  optimized_rigid_policy:
+    production_status: disabled
+    reason: mutual_information_improvement_did_not_guarantee_anatomical_alignment
+    reenable_only_after: independent_anatomical_validation
+
+routing:
+  primary: identity_verify_and_resample
+  external_common_native_geometry: identity_verify_and_resample
+  experimental_rigid: disabled_pending_validated_anatomical_alignment_metric
+
+quality_control:
+  lesion_common_fov_minimum_fraction: 0.99
+  required_exact_common_geometry: [size, spacing, origin, direction]
+  require_finite_transform_parameters: true
+  require_nonempty_lesion_after_resampling: true
+  quantitative_thresholds:
+    fit_scope: primary_development_only
+    outcomes_used: false
+    robust_scale: 1.4826_x_mad
+    robust_limit: 6.0
+    actions: manual_review_not_automatic_exclusion
+  visual_overlay: required_for_all_cases
+  visual_review:
+    supplemental_reason: v1_1_rigid_candidate_ge_10mm_or_ge_10deg_or_robust_mi_outlier
+    supplemental_case_ids:
+      - picai__10100__1000100
+      - picai__10121__1000121
+      - picai__10148__1000150
+      - picai__10182__1000185
+      - picai__10211__1000215
+      - picai__10235__1000239
+      - picai__10271__1000275
+      - picai__10322__1000328
+      - picai__10393__1000399
+      - picai__10442__1000450
+      - picai__10529__1000539
+      - picai__10539__1000549
+      - picai__10584__1000598
+      - picai__10631__1000646
+      - picai__10637__1000653
+      - picai__10638__1000654
+      - picai__10688__1000704
+      - picai__10717__1000733
+      - picai__10739__1000755
+      - picai__10760__1000776
+      - picai__10868__1000884
+      - picai__10883__1000899
+      - picai__10895__1000911
+      - picai__10901__1000917
+      - picai__10942__1000961
+      - picai__10957__1000976
+      - picai__11068__1001090
+      - picai__11095__1001118
+      - picai__11100__1001123
+      - picai__11258__1001281
+      - picai__11300__1001323
+      - picai__11345__1001368
+      - picai__11377__1001400
+      - picai__11446__1001470
+      - picai__11465__1001489
+  locked_test_policy: do_not_process_until_phase3_thresholds_and_pipeline_are_frozen
+
+outputs:
+  directory: artifacts/habitats/prostate_mri_habitats_v1/phase3_registration
+  save_images: [t2w, adc, hbv]
+  save_labels: [lesion_mask, whole_gland_mask, zonal_mask, multimodal_valid_mask]
+  save_transforms: true
+  atomic_case_completion_marker: metrics.json

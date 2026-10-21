@@ -1,0 +1,421 @@
+protocol:
+  id: prostate_mri_habitats_v1
+  version: 1.0.0
+  status: frozen
+  frozen_on: "2026-07-22"
+  language: es
+  change_policy:
+    rule: >-
+      No modificar esta versión después de generar el manifiesto de particiones.
+      Todo cambio metodológico requiere una nueva versión y una entrada en el
+      registro de desviaciones antes de volver a evaluar el conjunto de test.
+    protected_artifacts:
+      - split_manifest
+      - preprocessing_config
+      - feature_panel
+      - cluster_selection_rule
+      - primary_endpoint
+      - primary_comparison
+
+research_question: >-
+  ¿Se pueden identificar en T2W, ADC y HBV hábitats voxel-wise estables,
+  espacialmente coherentes y comparables entre pacientes, y aportan información
+  sobre agresividad más allá de la radiómica de lesión completa y las variables
+  clínicas?
+
+hypotheses:
+  primary_technical:
+    id: H1
+    statement: >-
+      Un modelo global no supervisado aplicado a bpMRI co-registrada produce
+      hábitats de imagen reconstruibles y estables ante semillas, bootstrap por
+      paciente y perturbaciones leves de segmentación.
+  primary_clinical:
+    id: H2
+    statement: >-
+      Los descriptores de hábitat mejoran la discriminación de ISUP >= 3 frente
+      a ISUP 2 respecto a un modelo de radiómica de lesión completa.
+  secondary:
+    - id: H3
+      statement: >-
+        El panel de radiómica local aporta valor respecto al clustering basado
+        únicamente en intensidades T2W, ADC y HBV.
+    - id: H4
+      statement: >-
+        Los centroides y descriptores técnicos mantienen estabilidad al aplicar
+        el pipeline congelado a los subgrupos humanos legacy y Pooch25 de
+        PI-CAI, y a Prostate158.
+
+scope:
+  modality: biparametric_mri
+  sequences:
+    - t2w
+    - adc
+    - hbv
+  task: known_lesion_intratumoral_habitat_discovery
+  prohibited_claim_without_spatial_pathology: biological_tumor_subpopulation
+  required_term: imaging_habitat
+
+cohorts:
+  primary_development:
+    source: picai
+    inclusion:
+      case_cspca: 1
+      annotation_source_derived_from_path: human_expert
+      annotation_variants:
+        - legacy_resampled
+        - pooch25
+      required_modalities: [t2w, adc, hbv]
+    expected_cases_from_current_manifest: 425
+    role: discovery_internal_validation_and_locked_test
+  annotation_subgroups:
+    source: picai
+    legacy_resampled:
+      path_token: /human_expert/resampled/
+      expected_cases_from_current_manifest: 220
+      mask_encoding: isup_multiclass_2_to_5
+    pooch25:
+      path_token: /human_expert/Pooch25/
+      expected_cases_from_current_manifest: 205
+      mask_encoding: binary
+    role: annotation_variant_sensitivity_and_stratified_reporting
+    stale_flag_policy: >-
+      No usar human_delineation o AI_delineation para inferir procedencia; la
+      fuente se deriva de csPCa_lesion_delineation_path.
+  external_technical:
+    source: prostate158
+    inclusion:
+      case_cspca: 1
+      required_modalities: [t2w, adc, hbv]
+    expected_cases_from_current_manifest: 101
+    role: technical_transfer_and_segmentation_robustness
+    clinical_grade_validation: false
+    reason: case_isup_missing_in_current_manifest
+  exclusions:
+    - missing_required_modality
+    - empty_lesion_mask
+    - lesion_outside_common_field_of_view
+    - failed_registration_quality_control
+    - fewer_than_20_valid_voxels_on_primary_grid
+  exclusions_policy: keep_in_manifest_with_reason
+
+analysis_unit:
+  primary: lesion
+  statistical_group: patient
+  identity_fields:
+    - cohort_id
+    - patient_id
+    - study_id
+    - lesion_id
+  lesion_definition:
+    human_picai_legacy: connected_component_within_each_isup_label
+    human_picai_pooch25: connected_component_of_binary_mask
+    prostate158: connected_component_of_reader_mask
+    connectivity_3d: 26
+  multifocal_policy: retain_as_separate_lesions
+  repeated_exam_policy: keep_same_patient_in_same_partition
+  minimum_valid_voxels_primary: 20
+  texture_eligibility:
+    minimum_valid_voxels: 64
+    minimum_interior_voxels_with_full_kernel: 16
+    ineligible_policy: include_in_intensity_baseline_but_not_local_texture_panel
+
+outcomes:
+  primary:
+    name: aggressive_cspca
+    definition:
+      negative: case_isup_equals_2
+      positive: case_isup_greater_or_equal_3
+    level: patient
+    aggregation_for_multiple_lesions: maximum_lesion_isup
+  secondary:
+    - name: high_grade_cspca
+      definition:
+        negative: case_isup_in_2_3
+        positive: case_isup_greater_or_equal_4
+      level: patient
+    - name: ordinal_isup
+      values: [2, 3, 4, 5]
+      level: patient
+  exploratory_associations:
+    - psa
+    - psad
+    - prostate_volume
+    - zonal_location
+  outcome_blinding:
+    clustering_uses_outcomes: false
+    cluster_k_selection_uses_outcomes: false
+    habitat_semantic_naming_uses_outcomes: false
+
+splitting:
+  seed: 42
+  grouping_key: patient_id
+  stratification_key: aggressive_cspca
+  primary_cohort_only: true
+  locked_test_fraction: 0.20
+  development_fraction: 0.80
+  development_validation:
+    method: stratified_group_k_fold
+    folds: 5
+    shuffle: true
+  locked_test_access:
+    allowed_after:
+      - registration_qc_thresholds_frozen
+      - feature_panel_frozen
+      - cluster_k_selected_on_development
+      - model_hyperparameters_selected_on_development
+    maximum_formal_evaluations_per_protocol_version: 1
+  future_center_metadata_policy: >-
+    Si se incorpora el centro antes de crear splits, estratificar también por
+    centro; si se incorpora después, mantener el split ya congelado y añadir
+    leave-one-center-out como análisis secundario.
+  split_manifest_path: artifacts/habitats/prostate_mri_habitats_v1/splits.json
+
+registration:
+  fixed_image: t2w
+  moving_images: [adc, hbv]
+  primary_transform: rigid_6dof
+  registration_mask: prostate_gland
+  common_grid_spacing_mm: [1.0, 1.0, 3.0]
+  image_interpolator: linear
+  label_interpolator: nearest_neighbor
+  required_geometry_equality:
+    - size
+    - spacing
+    - origin
+    - direction
+  save_transforms: true
+  quality_control:
+    visual_overlay: required
+    quantitative_metrics:
+      - mutual_information_change
+      - prostate_mask_overlap_if_available
+      - lesion_inside_common_fov
+    thresholds_status: freeze_from_development_qc_without_using_outcomes
+
+preprocessing:
+  t2w:
+    n4_bias_correction: true
+    n4_mask: prostate_gland
+    clip_percentiles: [0.5, 99.5]
+    normalization: robust_zscore_within_prostate
+  adc:
+    n4_bias_correction: false
+    validate_units_and_range: true
+    clip_percentiles: [0.5, 99.5]
+    normalization: robust_zscore_within_prostate
+  hbv:
+    n4_bias_correction: false
+    clip_percentiles: [0.5, 99.5]
+    normalization: robust_zscore_within_prostate
+    record_b_value: true
+  denoising:
+    primary_analysis: none
+    sensitivity_analysis: curvature_anisotropic_diffusion
+  population_statistics_fit_scope: development_only
+  harmonization:
+    primary_analysis: none
+    sensitivity_analysis: combat_within_training_fold_if_scanner_metadata_available
+
+feature_panels:
+  panel_a_intensity:
+    role: primary_technical_baseline
+    image_types: [original]
+    features:
+      - t2w_intensity
+      - adc_intensity
+      - hbv_intensity
+    dimensionality_reduction: none
+  panel_b_local_radiomics:
+    role: secondary_candidate
+    includes_panel_a: true
+    image_types: [original]
+    force_2d: true
+    kernel:
+      radius_voxels: 2
+      nominal_size_mm: [5.0, 5.0, 3.0]
+      masked_kernel: true
+      init_value: .nan
+    discretization:
+      method: fixed_bin_width_after_robust_normalization
+      bin_width: 0.25
+    per_modality_features:
+      firstorder:
+        - Mean
+        - Entropy
+      glcm:
+        - Contrast
+        - JointEntropy
+      glrlm:
+        - GrayLevelNonUniformityNormalized
+        - RunEntropy
+      ngtdm:
+        - Coarseness
+        - Complexity
+    excluded_feature_classes:
+      - shape
+    stability_filter:
+      metric: icc
+      minimum: 0.75
+    redundancy_filter:
+      metric: spearman
+      maximum_absolute_correlation: 0.90
+    dimensionality_reduction:
+      method: pca
+      variance_retained: 0.90
+      maximum_components: 10
+      fit_scope: development_training_fold_only
+  prohibited_primary_features:
+    - wavelet
+    - log
+    - exponential
+    - square
+    - square_root
+    - shape_voxel_map
+
+voxel_sampling:
+  strategy: equal_cap_per_lesion
+  maximum_voxels_per_lesion: 2000
+  seed: 42
+  patient_weighting: equal
+  lesion_weighting: equal
+  sample_scope: development_only
+
+clustering:
+  primary_algorithm: minibatch_kmeans
+  distance: euclidean
+  candidate_k: [2, 3, 4, 5, 6]
+  random_seeds: [11, 23, 42, 71, 101]
+  n_init: 50
+  batch_size: 4096
+  model_scope: global_population_model
+  fit_scope: development_only
+  comparators:
+    - gaussian_mixture_full_covariance
+  k_selection:
+    outcome_blind: true
+    metrics:
+      silhouette_weight: 0.25
+      calinski_harabasz_weight: 0.25
+      davies_bouldin_weight: 0.25
+      bootstrap_stability_weight: 0.25
+    ranking: mean_rank_after_direction_alignment
+    tie_breaker: smallest_k
+    acceptance_gates:
+      median_bootstrap_adjusted_rand_index_minimum: 0.80
+      global_cluster_prevalence_minimum: 0.02
+      lesions_containing_cluster_fraction_minimum: 0.20
+    bootstrap:
+      resampling_unit: patient
+      repetitions: 200
+  spatial_postprocessing:
+    primary_map: raw
+    secondary_map: remove_components_smaller_than_0.05_ml
+
+habitat_descriptors:
+  required:
+    - habitat_volume_ml
+    - habitat_fraction
+    - shannon_entropy
+    - connected_component_count
+    - largest_component_fraction
+    - surface_to_volume_ratio
+    - median_distance_to_lesion_border_mm
+    - core_fraction
+    - pairwise_adjacency
+    - assignment_uncertainty
+  naming_rule: name_from_frozen_centroid_imaging_profile
+
+clinical_models:
+  primary_algorithm: elastic_net_logistic_regression
+  secondary_algorithms:
+    - random_forest
+  comparisons:
+    - id: clinical_only
+      predictors: [age, psa, psad, prostate_volume]
+    - id: whole_lesion_radiomics
+      predictors: whole_lesion_features
+    - id: intensity_habitats
+      predictors: panel_a_habitat_descriptors
+    - id: local_radiomics_habitats
+      predictors: panel_b_habitat_descriptors
+    - id: combined_clinical_habitats
+      predictors: [clinical_features, selected_habitat_descriptors]
+  primary_comparison:
+    candidate: local_radiomics_habitats
+    reference: whole_lesion_radiomics
+  missing_values:
+    continuous_imputation: training_fold_median
+    add_missing_indicator: true
+  feature_selection_scope: training_fold_only
+  hyperparameter_selection: nested_cross_validation
+
+evaluation:
+  technical_primary:
+    - voxel_coordinate_roundtrip_success
+    - median_bootstrap_adjusted_rand_index
+    - centroid_variation
+    - map_agreement_under_mask_perturbation
+  clinical_primary_metric: roc_auc
+  clinical_secondary_metrics:
+    - average_precision
+    - balanced_accuracy
+    - sensitivity
+    - specificity
+    - brier_score
+    - calibration_intercept
+    - calibration_slope
+  threshold_selection: youden_index_from_development_cross_validation
+  confidence_intervals:
+    method: patient_level_bootstrap
+    repetitions: 2000
+    confidence_level: 0.95
+  paired_model_comparison: patient_level_bootstrap_auc_difference
+  multiple_testing:
+    primary_comparison_adjustment: none
+    secondary_associations: benjamini_hochberg_fdr_0_05
+
+success_criteria:
+  geometry:
+    common_geometry_fraction: 1.0
+    voxel_roundtrip_fraction: 1.0
+  clustering:
+    median_bootstrap_adjusted_rand_index_minimum: 0.80
+    all_clusters_pass_prevalence_gates: true
+    reproducible_centroid_ordering_across_seeds: true
+  clinical_development_gate:
+    mean_cross_validated_auc_improvement_over_whole_lesion_minimum: 0.03
+  locked_test_interpretation:
+    confirmatory_success: lower_95ci_of_paired_auc_difference_greater_than_0
+    exploratory_success: point_estimate_auc_difference_greater_than_0
+  external_technical:
+    report_without_reoptimizing_centroids: true
+
+sensitivity_analyses:
+  - pooch25_vs_legacy_human_annotation
+  - mask_erosion_1mm
+  - mask_dilation_1mm
+  - common_spacing_0_5x0_5x3mm
+  - common_spacing_1_5x1_5x3mm
+  - denoising_on_vs_off
+  - local_kernel_3mm_vs_5mm_vs_7mm
+  - raw_vs_spatially_postprocessed_map
+  - scanner_harmonization_if_metadata_available
+
+reproducibility:
+  random_seed_default: 42
+  required_outputs:
+    - resolved_config
+    - cohort_manifest
+    - split_manifest
+    - exclusion_log
+    - registration_transforms
+    - quality_control_report
+    - fitted_preprocessors
+    - fitted_clusterer
+    - habitat_maps
+    - lesion_descriptors
+    - metrics_with_confidence_intervals
+  reporting_guidelines:
+    - ibsi
+    - clear

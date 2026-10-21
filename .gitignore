@@ -16,5 +16,29 @@ artifacts/lesion_voxel/
 artifacts/voxel_dataset.csv
 artifacts/*.parquet
 artifacts/*.pkl
+artifacts/
 
 .DS_Store
+
+# Notebook and editor leftovers
+.ipynb_checkpoints/
+Untitled*.ipynb
+
+# Imaging data and heavy intermediate outputs (never commit patient images or HDF5 containers)
+*.h5
+*.nii
+*.nii.gz
+*.mha
+replica_fase_4/tmp_test/
+replica_fase_4/phase3_case_manifest.csv
+scripts/habitats/visual_report/
+reports/habitats_eau2027/
+
+# Review app: local environments, build output and agent tool folders
+corregistro/.venv/
+corregistro/frontend/node_modules/
+corregistro/frontend/dist/
+corregistro/.agents/
+corregistro/.claude/
+corregistro/frontend/.agents/
+corregistro/frontend/.claude/

@@ -1,0 +1,23 @@
+Leyenda de las columnas 'adc' y 'hbv'
+======================================
+
+Cada case_id fue revisado visualmente y se le asigno, de forma
+independiente, un valor para ADC y otro para HBV.
+
+Cada valor es un mapa de bits (bits sumados):
+
+  bit 1 (valor 1)  = identidad
+  bit 2 (valor 2)  = registro
+
+Valor  |  Significado
+-------|-------------
+0      |  ninguna
+1      |  identidad
+2      |  registro
+3      |  todo
+
+Ejemplo de combinacion:
+  todo = identidad + registro = 1 + 2 = 3
+
+La columna 'adc' indica el registro elegido para ADC.
+La columna 'hbv' indica el registro elegido para HBV.
