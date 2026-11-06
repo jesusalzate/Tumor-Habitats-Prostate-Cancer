@@ -1,0 +1,57 @@
+protocol:
+  id: prostate_mri_habitats_radiomics_v2_r2_local_stats
+  parent_protocol: prostate_mri_habitats_v1
+  plan: PLAN_RADIOMICA_HABITATS.md
+  variant: r2_local_stats
+  outcomes_used: false
+  clinical_variables_used: false
+
+inputs:
+  phase4_container: artifacts/habitats/prostate_mri_habitats_v1/phase4_preprocessing/normalized_modalities.h5
+  phase5_container: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/feature_panels.h5
+  phase4_config: configs/habitats/phase4_preprocessing_v1.yaml
+  qin_raw_root: artifacts/habitats/external_validation/raw
+  locked_test_policy: do_not_process
+  cohorts:
+    picai: development
+    prostate158: external_technical
+
+features:
+  # Computed on the whole normalized phase 4 image (never restricted to the lesion or gland).
+  modalities: [t2w, adc, hbv]
+  window_sizes_inplane: [7, 9]   # 2D windows in the axial plane (1 x 1 mm voxels)
+  statistics: [p10, p90, iqr, robust_sd]
+  percentile_method: linear       # numpy default interpolation
+  robust_sd_factor: 1.4826        # robust_sd = 1.4826 * median(|x - median(x)|)
+  window_voxel_mask: multimodal_valid_mask
+  min_valid_window_fraction: 0.5  # NaN if fewer than 50% of the window voxels are valid
+  out_of_image_voxels: invalid
+
+stability:
+  test_retest:
+    collection: qin_prostate_repeatability
+    reuse: [process_visit, register_retest, warp]   # scripts/habitats/external_validation_habitats.py
+    retest_to_test: rigid                            # features computed per visit, then retest warped to test
+    warp_interpolation: linear
+    warped_finite_support_min: 0.999                 # linear-warped finiteness indicator required on a voxel
+    regions: [gland, peripheral_zone]
+    icc: icc_a1_voxelwise
+    aggregation: median_over_patients
+    exclude_patients: [PCAMPMRI-00001]               # failed b=1400 DWI (FASE_9_VALIDACION_EXTERNA.md)
+  redundancy:
+    reference: [t2w_intensity, adc_intensity, hbv_intensity]
+    cohort: development
+    max_voxels_per_lesion: 500
+    seed: 42
+    statistic: max_abs_spearman
+  transfer:
+    statistic: median_difference_picai_minus_prostate158_over_pooled_iqr
+    informative_only: true
+  thresholds:
+    icc_test_retest_gland_min: 0.75
+    max_abs_spearman_max: 0.8
+    finite_fraction_min: 0.99
+  gate_min_passing_features: 3
+
+outputs:
+  root: artifacts/habitats/radiomics_v2/r2_local_stats

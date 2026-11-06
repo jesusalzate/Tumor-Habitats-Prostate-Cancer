@@ -1,0 +1,44 @@
+# Radiomics v2, variant R1 (multiscale): voxel-wise LoG and Gaussian gradient magnitude
+# computed in-plane (per slice) on the full phase 4 normalized images, never inside a mask.
+# See PLAN_RADIOMICA_HABITATS.md ("Interfaz común de salida"). No outcome data are used and
+# the PI-CAI locked test split is never read.
+variant: r1_multiscale
+inputs:
+  phase4_container: artifacts/habitats/prostate_mri_habitats_v1/phase4_preprocessing/normalized_modalities.h5
+  phase5_container: artifacts/habitats/prostate_mri_habitats_v1/phase5_feature_panels/feature_panels.h5
+  phase4_config: configs/habitats/phase4_preprocessing_v1.yaml
+  qin_raw_root: artifacts/habitats/external_validation/raw
+output_dir: artifacts/habitats/radiomics_v2/r1_multiscale
+cohorts:
+  development: {cohort_id: picai, split_role: development}
+  prostate158: {cohort_id: prostate158, split_role: external_technical}
+  excluded_split_roles: [locked_test]
+filters:
+  modalities: [t2w, adc, hbv]
+  # In-plane spacing is 1 mm, so sigma in mm equals sigma in voxels. Slices are 3 mm apart
+  # and are filtered independently (2D).
+  log_sigmas_mm: [1.0, 2.0, 3.0]
+  gradient_sigmas_mm: [1.0, 2.0]
+  # LoG responses are multiplied by sigma^2 (scale normalisation); this is a per-feature
+  # constant and does not change ICC or Spearman correlations.
+  log_scale_normalized: true
+  # Outside multimodal_valid_mask the phase 4 arrays are 0. Before filtering, invalid
+  # in-plane voxels are filled by mask-normalised Gaussian convolution (sigma below), so
+  # the edge of the valid field does not create false edges. Filtered values outside the
+  # valid mask are set to NaN.
+  fill_sigma_mm: 5.0
+  fill_min_weight: 1.0e-3
+stability:
+  icc_threshold: 0.75
+  max_abs_spearman: 0.8
+  min_finite_fraction: 0.99
+  redundancy_voxels_per_lesion: 500
+  shift_voxels_per_lesion: 500
+  seed: 42
+  # Retest valid mask is warped with nearest neighbour and eroded in-plane by this many
+  # voxels to keep linear interpolation away from the zero-filled background.
+  retest_valid_erosion_voxels: 1
+  # DWI quality gate of FASE_9_VALIDACION_EXTERNA.md (whole-gland median raw ADC >= 600 on
+  # both visits); excludes PCAMPMRI-00001.
+  require_dwi_qc_pass: true
+  gate_min_passing_features: 3
